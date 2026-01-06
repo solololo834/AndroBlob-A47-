@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AndroBlob A47</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;background:#111;display:flex;justify-content:center;align-items:flex-start;padding-top:20px;height:100vh;font-family:Arial,sans-serif}
+.phone{width:300px;height:550px;background:#000;border-radius:30px;padding:15px;color:#fff;position:relative;overflow:hidden}
+.screen{position:relative;background:#2a6cff;height:100%;border-radius:20px;padding:10px;overflow:hidden;transition:background .3s}
+.wallpaper{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;font-size:150px;pointer-events:none;background-size:cover;background-position:center;z-index:0}
+#overlay{position:absolute;inset:0;background:rgba(42,108,255,0.5);pointer-events:none;transition:background .3s;z-index:1}
+h3{margin:0;text-align:center}
+.apps{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap:15px;
+  margin-top:30px;
+  justify-content:center;
+  text-align:center;
+  z-index:2;
+}
+.app{background:#2a2a2a;border-radius:15px;cursor:pointer;width:80px;height:80px;position:relative;overflow:hidden;display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:2}
+.emoji{font-size:32px}
+.label{position:absolute;bottom:5px;left:0;right:0;font-size:12px;text-align:center}
+.content{margin-top:10px;font-size:14px;white-space:pre-line;overflow-y:auto;height:220px;z-index:2;position:relative}
+button{margin-top:10px;padding:8px 12px;border:none;border-radius:10px;background:#444;color:#fff;width:100%}
+.gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;max-height:80px;overflow-x:auto;overflow-y:hidden}
+.gallery img{width:50px;height:50px;border-radius:5px;cursor:pointer;object-fit:cover;transition:transform .2s}
+.gallery img:hover{transform:scale(1.2)}
+#home h3{z-index:3;position:relative}
+#home button{z-index:3;position:relative}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen" id="screen">
+    <div class="wallpaper" id="wallpaper">🏞️</div>
+    <div id="overlay"></div>
+    <div id="home" style="z-index:2;position:relative">
+      <h3>AndroBlob A47</h3>
+      <div class="apps">
+        <!-- AI CHAT -->
+        <div class="app" onclick="openAiChat()" style="background:#666;">
+          <div style="position:absolute;inset:6px;background:#f0f0f0;border-radius:10px;z-index:2"></div>
+          <div style="position:absolute;top:6px;left:0;right:0;text-align:center;font-size:12px;color:#000;z-index:2">AI Chat</div>
+          <div style="position:absolute;left:6px;bottom:14px;font-size:22px;z-index:2">🍉</div>
+          <div style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:26px;z-index:2">🤖</div>
+          <div style="position:absolute;right:6px;bottom:14px;font-size:22px;z-index:2">🧟‍♂️</div>
+        </div>
+        <!-- SKIBIDI GAME -->
+        <div class="app" onclick="openExternal()" style="background:#000">
+          <div class="emoji" style="top:16px">🎮</div>
+          <div class="label">Skibidi</div>
+        </div>
+        <!-- MYCUBE -->
+        <div class="app" onclick="openApp('mycube')">
+          <div class="emoji" style="top:14px">▶️</div>
+          <div class="label">MyCube</div>
+        </div>
+        <!-- MUSIC -->
+        <div class="app" onclick="openApp('music')">
+          <div class="emoji" style="top:16px">🎵</div>
+          <div class="label">Music</div>
+        </div>
+        <!-- GOOBLOGLOP -->
+        <div class="app" onclick="openGoobloGlop()" style="background:#fff;">
+          <div style="position:relative;width:100%;height:100%;display:flex;justify-content:center;align-items:center;flex-direction:column">
+            <div style="font-size:28px;">🔎</div>
+            <div style="position:absolute;top:6px;right:6px;font-size:14px;">🗞️</div>
+          </div>
+          <div class="label" style="color:#000;font-size:11px">GoobloGlop</div>
+        </div>
+        <!-- SETTINGS -->
+        <div class="app" onclick="openApp('settings')" style="background:#fff;">
+          <div style="font-size:36px;">⚙️</div>
+          <div class="label" style="color:#000;font-size:11px">Settings</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="appScreen" style="display:none">
+      <div class="content" id="appContent"></div>
+      <audio id="audio" controls style="width:100%;display:none"></audio>
+      <button onclick="goHome()" style="z-index:3;position:relative">Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function setWallpaper(src){
+  var wallpaper=document.getElementById('wallpaper');
+  var overlay=document.getElementById('overlay');
+  wallpaper.style.backgroundImage=`url('${src}')`;
+  wallpaper.style.backgroundSize='cover';
+  wallpaper.style.backgroundPosition='center';
+  wallpaper.innerText=''; 
+  wallpaper.style.zIndex='0'; 
+  overlay.style.display='none';
+}
+
+function openApp(app){
+  var home=document.getElementById('home');
+  var appScreen=document.getElementById('appScreen');
+  var content=document.getElementById('appContent');
+  var audio=document.getElementById('audio');
+  var screen=document.getElementById('screen');
+  home.style.display='none';
+  appScreen.style.display='block';
+
+  if(app==='mycube'){
+    screen.style.background='#ff8c00';
+    content.innerHTML=`<div style="display:flex;gap:10px;margin-bottom:10px">
+      <div style="position:relative;width:120px;height:160px">
+        <div style="position:absolute;inset:0;font-size:100px;display:flex;justify-content:center;align-items:center;z-index:0">🏞️</div>
+        <div style="position:absolute;inset:0;font-size:60px;display:flex;justify-content:center;align-items:center;z-index:1">🦍</div>
+        <div style="position:absolute;inset:0;font-size:30px;display:flex;justify-content:center;align-items:center;transform:translate(20px,-20px);z-index:2">😱</div>
+      </div>
+      <div>
+        <b>I FOUND GORRILLA!</b><br><br>
+        <button onclick="likePost()">👍 Like : <span id="likeCount">999</span></button>
+      </div>
+    </div>
+    <b>Comments</b><br><br>
+    <div id="comments" style="max-height:160px;overflow-y:auto">
+      <div class="c">😎 SigmaBro: THIS CHANGED MY LIFE 🔥 <span onclick="likeC(this)">👍 <b>37</b></span></div>
+      <div class="c">😱 3AM HUNTER: REAL GORILLA??? <span onclick="likeC(this)">👍 <b>12</b></span></div>
+      <div class="c">🗿 ChadLord: SIGMA CONTENT <span onclick="likeC(this)">👍 <b>88</b></span></div>
+      <div class="c">🔥 Viewer123: PART 2 PLEASE <span onclick="likeC(this)">👍 <b>51</b></span></div>
+    </div>
+    <input id="newComment" placeholder="Add comment..." style="width:100%;margin-top:6px;padding:6px;border-radius:6px;border:none">
+    <button onclick="addComment()">Post</button>`;
+  }
+
+  if(app==='music'){
+    screen.style.background='#2a6cff';
+    document.getElementById('overlay').style.display='block';
+    content.innerHTML = `<b>Music Player</b><br>
+      <div id="musicStatus"></div>
+      <button onclick="playSong(1)">Alien Fav Music</button>
+      <button onclick="playSong(2)">Galaxy Rocks</button>
+      <button onclick="playSong(3)">Galaxy Vibes</button>`;
+    audio.style.display='block';
+  }
+
+  if(app==='settings'){
+    screen.style.background='#fff';
+    document.getElementById('overlay').style.display='none';
+    content.innerHTML = `<b>Settings</b><br><br>
+      <button onclick="openWallpaperGallery()">Wallpaper</button>
+      <div class="gallery" id="settingsGallery" style="margin-top:10px;"></div>`;
+  }
+}
+
+function openWallpaperGallery(){
+  var galleryDiv=document.getElementById('settingsGallery');
+  galleryDiv.innerHTML='';
+  for(var i=1;i<=5;i++){
+    var img=document.createElement('img');
+    img.src=`https://picsum.photos/300/200?random=${i}`;
+    img.onclick=function(){ setWallpaper(this.src); };
+    galleryDiv.appendChild(img);
+  }
+}
+
+function playSong(n){
+  var a=document.getElementById('audio');
+  var status=document.getElementById('musicStatus');
+  if(!a.paused) a.pause();
+  status.innerText='Downloading...';
+
+  if(n==1) a.src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+  if(n==2) a.src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3";
+  if(n==3) a.src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3";
+
+  a.load();
+  a.play().then(()=>{status.innerText='';}).catch(()=>{status.innerText='Failed to play';});
+}
+
+function goHome(){
+  document.getElementById('home').style.display='block';
+  document.getElementById('appScreen').style.display='none';
+  var audio=document.getElementById('audio');
+  audio.pause();
+  audio.style.display='none';
+  var wallpaper=document.getElementById('wallpaper');
+  var overlay=document.getElementById('overlay');
+  if(wallpaper.style.backgroundImage){
+    overlay.style.display='none';
+    document.getElementById('screen').style.background='transparent';
+    wallpaper.style.zIndex='0';
+  } else {
+    overlay.style.display='block';
+    document.getElementById('screen').style.background='#2a6cff';
+  }
+}
+
+function openAiChat(){ window.location.href='https://solololo834.github.io/Ai-chat-game/'; }
+function likePost(){ var el=document.getElementById('likeCount'); if(el.innerText==='999'){el.innerText='1k';} }
+function likeC(e){ var b=e.querySelector('b'); b.innerText=parseInt(b.innerText)+1; }
+function addComment(){ var txt=document.getElementById('newComment'); if(!txt.value)return; var d=document.createElement('div'); d.className='c'; d.innerHTML='🙂 You: '+txt.value+' <span onclick="likeC(this)">👍 <b>'+Math.floor(Math.random()*100)+'</b></span>'; document.getElementById('comments').appendChild(d); txt.value=''; }
+function openExternal(){ window.location.href='https://solololo834.github.io/-Skibidi-Game-/'; }
+function openGoobloGlop(){ window.open('https://www.google.com/','_blank'); }
+</script>
+</body>
+          </html>
